@@ -1,0 +1,149 @@
+name: Eltail (Japanese)
+sha1: 50ea6c3d4de4b68b3c9b77524d8177066b9f36e7
+options:
+  basename: eltail
+  target_path: baserom.jp.z64
+  elf_path: build/eltail.elf
+  base_path: .
+  platform: n64
+  compiler: IDO
+
+  # asm_path: asm
+  # src_path: src
+  # build_path: build
+  # create_asm_dependencies: True
+
+  ld_script_path: eltail.ld
+  ld_dependencies: True
+  asm_emit_size_directive: true
+
+  find_file_boundaries: True
+  header_encoding: ASCII
+
+  #o_as_suffix: True
+  use_legacy_include_asm: False
+  #mips_abi_float_regs: o32
+
+  asm_function_macro: glabel
+  asm_jtbl_label_macro: jlabel
+  asm_data_macro: dlabel
+
+  # section_order: [".text", ".data", ".rodata", ".bss"]
+  # auto_link_sections: [".data", ".rodata", ".bss"]
+
+  symbol_addrs_path:
+    - symbol_addrs.txt
+  reloc_addrs_path:
+    - reloc_addrs.txt
+
+  undefined_funcs_auto_path: undefined_funcs_auto.txt
+  undefined_syms_auto_path: undefined_syms_auto.txt
+
+  extensions_path: tools/splat_ext
+
+  # string_encoding: ASCII
+  # data_string_encoding: ASCII
+  rodata_string_guesser_level: 2
+  data_string_guesser_level: 2
+  # libultra_symbols: True
+  # hardware_regs: True
+  # gfx_ucode: # one of [f3d, f3db, f3dex, f3dexb, f3dex2]
+segments:
+  - name: header
+    type: databin
+    start: 0x0
+
+  - name: boot
+    type: databin
+    start: 0x40
+
+  - name: entry
+    type: code
+    start: 0x1000
+    vram: 0x80000400
+    subsegments:
+      - [0x1000, hasm]
+
+  - name: main
+    type: code
+    start: 0x1050
+    vram: 0x80000450
+    follows_vram: entry
+    bss_size: 0x24DD0
+    subsegments:
+      - [0x1050, asm]
+      - [0x4C580, data]
+      - { type: bss, vram: 0x80070D20 }
+
+  - type: data
+    start: 0x71920
+    vram: 0x01000000
+    name: unkData
+    subsegments:
+      - [0x71920, data]
+
+  - type: databin
+    start: 0x753F0
+    name: unkData2
+    subsegments:
+      - [0x753F0, databin]
+
+  - name: ovl_title
+    exclusive_ram_id: overlay
+    type: code
+    dir: overlays/title
+    start: 0xDA4570
+    vram: 0x80100000
+    symbol_name_format: $VRAM_$SEG
+    subsegments:
+    - [0xDA4570, asm, DA4570]
+    - [0xDA6510, data]
+
+
+
+  - name: ovl_title_extra
+    exclusive_ram_id: overlay
+    type: code
+    dir: overlays/title_extra
+    start: 0xDAB5F0
+    vram: 0x8020C0D0
+    symbol_name_format: $VRAM_$SEG
+    subsegments:
+    - [0xDAB5F0, asm, DA4570]
+    - [0xDAE700, data]
+
+
+  - name: ovl_intro
+    exclusive_ram_id: overlay
+    type: code
+    dir: overlays/intro
+    start: 0xDC62B0
+    vram: 0x8020C0D0
+    symbol_name_format: $VRAM_$SEG
+    subsegments:
+    - [0xDC62B0, asm, DC62B0]
+    - [0xDCC410, data]
+
+  - name: ovl_ending
+    exclusive_ram_id: overlay
+    type: code
+    dir: overlays/ending
+    start: 0xE22690
+    vram: 0x8020C0D0
+    symbol_name_format: $VRAM_$SEG
+    subsegments:
+    - [0xE22690, asm, E22690]
+    - [0xE25C50, data]
+
+  - name: instrument_ctl
+    type: databin
+    dir: sound/
+    start: 0xE5BF60
+    vram: 0x8037A480 #TODO, get actual VRAM
+    subsegments:
+    - [0xE5BF60, databin, instrument_ctl]
+
+  - type: databin
+    start: 0xF7AD80
+
+  - [0x1000000]
